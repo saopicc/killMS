@@ -25,18 +25,15 @@ from __future__ import division
 from __future__ import print_function
 
 import optparse
-import pickle
 import numpy as np
 #import pylab
 import os
 import glob
 from DDFacet.Other import logger
 log=logger.getLogger("ClassInterpol")
-SaveName="last_InterPol.obj"
 
 def read_options():
     desc="""Questions and suggestions: cyril.tasse@obspm.fr"""
-    global options
     opt = optparse.OptionParser(usage='Usage: %prog --ms=somename.MS <options>',version='%prog version 1.0',description=desc)
 
     group = optparse.OptionGroup(opt, "* Data-related options", "Won't work if not specified.")
@@ -47,16 +44,25 @@ def read_options():
 
 
     options, arguments = opt.parse_args()
-    f = open(SaveName,"wb")
-    pickle.dump(options,f)
+    return options
 
 def GiveMAD(X):
     med=np.median(X)
     return med,1.4826*np.median(np.abs(X-med))
 
+def GiveSourceCatSub(DicoSols):
+    """Returns the catalogue of subtracted sources, or None if there isn't one"""
+    try:
+        return DicoSols["SourceCatSub"]
+    except ValueError:
+        # killMS saves None if no sources were subtracted. That is the only object in the file, and numpy can only read
+        # it by unpickling, which is not safe for files of unknown origin
+        log.print("  No catalogue of subtracted sources in the solutions")
+        return None
+
 class ClassMergeSols():
     def __init__(self,ListFilesSols):
-        self.ListDictSols=[np.load(FSol,allow_pickle=True) for FSol in sorted(ListFilesSols)]
+        self.ListDictSols=[np.load(FSol,allow_pickle=False) for FSol in sorted(ListFilesSols)]
         self.ListJonesSols=[DictSols["Sols"].view(np.recarray) for DictSols in self.ListDictSols]
         self.SortInFreq()
         self.NSolsFile=len(self.ListDictSols)
@@ -151,7 +157,7 @@ class ClassMergeSols():
         DicoOut['ModelName']=Dico0['ModelName']
         DicoOut['StationNames']=Dico0['StationNames']
         DicoOut['BeamTimes']=Dico0['BeamTimes']
-        DicoOut['SourceCatSub']=Dico0['SourceCatSub']
+        DicoOut['SourceCatSub']=GiveSourceCatSub(Dico0)
         DicoOut['ClusterCat']=Dico0['ClusterCat']
         DicoOut['SkyModel']=Dico0['SkyModel']
         NFreqsOut=self.NFreqsOut
@@ -202,9 +208,8 @@ def test():
     stop
 
 def main(options=None):
-    if options==None:
-        f = open(SaveName,'rb')
-        options = pickle.load(f)
+    if options is None:
+        options = read_options()
     #FileName="killMS.KAFCA.sols.npz"
 
 
@@ -240,10 +245,7 @@ def main(options=None):
 
 
 def driver():
-    read_options()
-    f = open(SaveName,'rb')
-    options = pickle.load(f)
-    main(options=options)
+    main(options=read_options())
 
 if __name__=="__main__":
     # do not place any other code here --- cannot be called as a package entrypoint otherwise, see:
