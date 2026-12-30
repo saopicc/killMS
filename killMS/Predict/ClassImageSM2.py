@@ -170,9 +170,8 @@ class ClassPreparePredict(ClassImagerDeconv):
         #DicoFacetName="%s.DicoFacet"%self.BaseImageName
         #DicoFacet=DDFacet.Other.MyPickle.Load(DicoFacetName)
         
-        NodeFile="%s.NodesCat.npy"%self.GD["Output"]["Name"]#BaseImageName
-        NodesCat=np.load(NodeFile)
-        NodesCat=NodesCat.view(np.recarray)
+        # The facet machine also saves these to a file, but its name depends on the version of DDFacet
+        NodesCat=self.FacetMachine.JonesDirCat
 
         self.NDir=NodesCat.shape[0]
         
@@ -232,7 +231,7 @@ class ClassPreparePredict(ClassImagerDeconv):
         self.SM.ClusterCat=self.ClusterCat
         self.SM.SourceCat=self.SourceCat
         
-        from DDFacet.Other.AsyncProcessPool import APP
+        from killMS.Other.ProcessPool import APP
         APP.startWorkers()
         #self.VS.CalcWeightsBackground()
         self.FacetMachine.initCFInBackground()

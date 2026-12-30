@@ -9,7 +9,7 @@ import sys
 from DDFacet.Other import logger
 log=logger.getLogger("DynSpecMS")
 from DDFacet.Array import shared_dict
-from DDFacet.Other.AsyncProcessPool import APP, WorkerProcessError
+from killMS.Other.ProcessPool import APP, WorkerProcessError
 from DDFacet.Other import Multiprocessing
 from DDFacet.Other import ModColor
 from DDFacet.Other.progressbar import ProgressBar
@@ -18,7 +18,7 @@ from astropy.time import Time
 from astropy import constants as const
 import os
 from killMS.Other import reformat
-from DDFacet.Other import AsyncProcessPool
+from killMS.Other import ProcessPool
 import glob
 from astropy.io import fits
 from astropy.wcs import WCS
@@ -127,7 +127,7 @@ class ClassCovMat(object):
 
 
         APP.registerJobHandlers(self)
-        AsyncProcessPool.init(ncpu=self.NCPU,affinity=0)
+        ProcessPool.init(ncpu=self.NCPU)
         APP.startWorkers()
 
 
