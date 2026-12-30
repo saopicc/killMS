@@ -502,7 +502,8 @@ class ClassVisServer():
         return DATA
 
     def setGridProps(self,Cell,nx):
-        self.Cell=Cell
+        # DDFacet >= 1.0 gives the pixel size per axis. Pixels are assumed to be (nearly) square here
+        self.Cell=np.max(Cell)
         self.nx=nx
         self.CalcGridBasedFlags=True
 
@@ -1238,7 +1239,7 @@ class ClassVisServer():
         self.FullImShape=FullImShape
         self.PaddedFacetShape=PaddedFacetShape
         self.FacetShape=FacetShape
-        self.CellSizeRad=CellSizeRad
+        self.CellSizeRad=np.max(CellSizeRad) # one value per axis for DDFacet >= 1.0, see setGridProps
 
     def UpdateCompression(self):
         ThisMSName=reformat.reformat(os.path.abspath(self.MS.MSName),LastSlash=False)

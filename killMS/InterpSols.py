@@ -32,12 +32,12 @@ import os
 from DDFacet.Other import logger
 from DDFacet.Other import ModColor
 log=logger.getLogger("ClassInterpol")
-from DDFacet.Other.AsyncProcessPool import APP
+from killMS.Other.ProcessPool import APP
 from DDFacet.Other import Multiprocessing
 #from DDFacet.Array import shared_dict
 from killMS.Array import NpShared
 IdSharedMem=str(int(os.getpid()))+"."
-from DDFacet.Other import AsyncProcessPool
+from killMS.Other import ProcessPool
 from killMS.Other import ClassFitTEC
 from killMS.Other import ClassFitAmp
 import scipy.ndimage.filters
@@ -167,7 +167,7 @@ class ClassInterpol():
         self.GOut=NpShared.ToShared("%sGOut"%IdSharedMem,self.SolsOut.G.copy())
 
         APP.registerJobHandlers(self)
-        AsyncProcessPool.init(ncpu=self.NCPU,affinity=0)
+        ProcessPool.init(ncpu=self.NCPU)
 
     def Interpol(self):
         APP.startWorkers()

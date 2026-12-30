@@ -337,6 +337,7 @@ def main(OP=None,MSName=None):
 
     from killMS.Data import ClassVisServer
     from DDFacet.Data import ClassVisServer as ClassVisServer_DDF
+    from DDFacet.Data import ClassMS as ClassMS_DDF
 
     from killMS.Predict.PredictGaussPoints_NumExpr5 import ClassPredictParallel as ClassPredict
 
@@ -551,13 +552,17 @@ def main(OP=None,MSName=None):
         GD["GDImage"]=GDPredict
         GDPredict["GDkMS"]=GD
 
-        from DDFacet.Other import AsyncProcessPool
+        from killMS.Other import ProcessPool
         from DDFacet.Other import Multiprocessing
-        AsyncProcessPool._init_default()
-        APP=AsyncProcessPool.APP
-        AsyncProcessPool.init(ncpu=NCPU, affinity=GDPredict["Parallel"]["Affinity"],
-                              verbose=GDPredict["Debug"]["APPVerbose"])
-        VS_DDFacet=ClassVisServer_DDF.ClassVisServer(options.MSName,
+        APP=ProcessPool.APP
+        ProcessPool.init(ncpu=NCPU, affinity=GDPredict["Parallel"]["Affinity"],
+                         verbose=GDPredict["Debug"]["APPVerbose"])
+        PoolArgs={"APP":APP} if ProcessPool.HAS_POOL_ARGUMENT else {}
+        # DDFacet >= 1.0 does not take a plain name here
+        MSList=ClassMS_DDF.expandMSList(options.MSName,
+                                        defaultDDID=GDPredict["Selection"]["DDID"],
+                                        defaultField=GDPredict["Selection"]["Field"])
+        VS_DDFacet=ClassVisServer_DDF.ClassVisServer(MSList,
                                                      ColName=GDPredict["Data"]["ColName"],
                                                      #TVisSizeMin=GDPredict["Data"]["ChunkHours"]*60,
                                                      #DicoSelectOptions=DicoSelectOptions,
@@ -569,7 +574,8 @@ def main(OP=None,MSName=None):
                                                      #Super=GDPredict["Weight"]["Super"],
                                                      #DicoSelectOptions=dict(GDPredict["Selection"]),
                                                      #NCPU=GDPredict["Parallel"]["NCPU"],
-                                                     GD=GDPredict)
+                                                     GD=GDPredict,
+                                                     **PoolArgs)
 
 
         

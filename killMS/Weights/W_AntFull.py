@@ -12,7 +12,7 @@ from DDFacet.Other import logger
 log = logger.getLogger("DiagBL")
 from killMS.Data import ClassMS
 from DDFacet.Array import shared_dict
-from DDFacet.Other.AsyncProcessPool import APP, WorkerProcessError
+from killMS.Other.ProcessPool import APP, WorkerProcessError
 from DDFacet.Other import Multiprocessing
 from DDFacet.Other import ModColor
 import scipy.misc
